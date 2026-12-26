@@ -62,6 +62,109 @@ local function detectNotch()
 	return nil
 end
 
+local function findHostBarConfig()
+	local bars = noctalia.getSetting and noctalia.getSetting("bar") or nil
+	if type(bars) ~= "table" then
+		return nil
+	end
+
+	local instanceName = nil
+	local widgets = noctalia.getSetting and noctalia.getSetting("widget") or nil
+	if type(widgets) == "table" then
+		for name, cfg in pairs(widgets) do
+			if type(cfg) == "table" and cfg.type == "docbobo/notch-spacer:notch" then
+				instanceName = tostring(name)
+				break
+			end
+		end
+	end
+	if instanceName == nil then
+		instanceName = "notch"
+	end
+
+	local names = {}
+	local seen = {}
+	if type(bars.order) == "table" then
+		for _, name in ipairs(bars.order) do
+			local key = tostring(name)
+			if not seen[key] then
+				seen[key] = true
+				table.insert(names, key)
+			end
+		end
+	end
+	for name, cfg in pairs(bars) do
+		local key = tostring(name)
+		if key ~= "order" and type(cfg) == "table" and not seen[key] then
+			seen[key] = true
+			table.insert(names, key)
+		end
+	end
+
+	local function containsWidget(cfg, widgetName)
+		for _, lane in ipairs({ "start", "center", "end" }) do
+			local list = cfg[lane]
+			if type(list) == "table" then
+				for _, widget in ipairs(list) do
+					if tostring(widget) == widgetName then
+						return true
+					end
+				end
+			end
+		end
+		return false
+	end
+
+	for _, name in ipairs(names) do
+		local cfg = bars[name]
+		if type(cfg) == "table" and containsWidget(cfg, instanceName) then
+			return cfg
+		end
+	end
+	if #names > 0 and type(bars[names[1]]) == "table" then
+		return bars[names[1]]
+	end
+	return nil
+end
+
+local function barMargin()
+	local source = tostring(noctalia.getConfig("margin_source") or "margin_ends")
+	if source == "none" then
+		return 0
+	end
+	if source == "custom" then
+		return math.max(0, intConfig("margin", 0))
+	end
+
+	local bar = findHostBarConfig()
+	local value = bar and bar[source] or nil
+	if type(value) == "string" then
+		local percent = tonumber(value:match("^(%-?[%d%.]+)%%$"))
+		if percent ~= nil then
+			local width = 0
+			local outputName = barWidget.outputName and barWidget.outputName() or nil
+			for _, output in ipairs(noctalia.outputs() or {}) do
+				if outputName == nil or output.name == outputName then
+					width = tonumber(output.width) or 0
+					break
+				end
+			end
+			value = width * percent / 100
+		end
+	end
+	local margin = tonumber(value)
+	if margin == nil then
+		if source == "padding" then
+			margin = 14
+		elseif source == "widget_spacing" then
+			margin = 6
+		else
+			margin = 0
+		end
+	end
+	return math.max(0, math.floor(margin + 0.5))
+end
+
 local function renderTrigger()
 	if currentWidth <= 0 then
 		barWidget.setVisible(false)
@@ -94,7 +197,11 @@ end
 
 local function refreshGeometry()
 	lastDetectMs = nowMs()
-	local width = detectNotch() or 0
+	local notchWidth = detectNotch() or 0
+	local width = 0
+	if notchWidth > 0 then
+		width = notchWidth + 2 * barMargin()
+	end
 	if width ~= currentWidth then
 		currentWidth = width
 		renderTrigger()

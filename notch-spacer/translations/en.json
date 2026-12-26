@@ -15,6 +15,21 @@
     "width": {
       "description": "Override the detected notch width in logical pixels. 0 reads the panel cutout geometry from /sys/class/drm.",
       "label": "Notch width (0 = auto)"
+    },
+    "margin": {
+      "description": "Custom margin in logical pixels added on both sides of the notch when Margin source is Custom.",
+      "label": "Custom margin"
+    },
+    "margin_source": {
+      "description": "Extra width added on each side of the notch. Bar options follow the hosting bar\u2019s settings.",
+      "label": "Notch margin source",
+      "options": {
+        "custom": "Custom",
+        "margin_ends": "Bar ends margin",
+        "none": "None",
+        "padding": "Bar padding",
+        "widget_spacing": "Bar widget spacing"
+      }
     }
   }
 }

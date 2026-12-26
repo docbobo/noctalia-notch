@@ -7,7 +7,7 @@
 
 id = "docbobo/notch-spacer"
 name = "Notch Spacer & Island"
-version = "1.3.1"
+version = "1.4.0"
 plugin_api = 51
 author = "Boris Pruessmann"
 license = "MIT"
@@ -46,6 +46,29 @@ hover_highlight = false
   default = 0
   min = 0
   max = 2000
+
+  [[widget.setting]]
+  key = "margin_source"
+  type = "select"
+  label_key = "settings.margin_source.label"
+  description_key = "settings.margin_source.description"
+  default = "margin_ends"
+  options = [
+    { value = "none", label_key = "settings.margin_source.options.none" },
+    { value = "margin_ends", label_key = "settings.margin_source.options.margin_ends" },
+    { value = "padding", label_key = "settings.margin_source.options.padding" },
+    { value = "widget_spacing", label_key = "settings.margin_source.options.widget_spacing" },
+    { value = "custom", label_key = "settings.margin_source.options.custom" },
+  ]
+
+  [[widget.setting]]
+  key = "margin"
+  type = "int"
+  label_key = "settings.margin.label"
+  description_key = "settings.margin.description"
+  default = 0
+  min = 0
+  max = 400
 
   [[widget.setting]]
   key = "trigger_height"
