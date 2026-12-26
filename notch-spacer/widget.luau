@@ -14,7 +14,7 @@ local islandOpen = false
 local islandRequested = false
 local forcedOpen = false
 
-local PANEL_ID = "boris/notch-spacer:island"
+local PANEL_ID = "docbobo/notch-spacer:island"
 
 local function nowMs()
 	return noctalia.nowMs()
