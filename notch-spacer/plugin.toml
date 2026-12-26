@@ -1,0 +1,69 @@
+# Transparent bar spacer for the display notch, plus a hover-triggered
+# "dynamic island" panel. The spacer reads the panel cutout geometry exposed
+# by the Asahi/Aurora kernel and reserves exactly the logical notch width so the
+# center widgets stay out from under it. Hovering that area opens the island
+# below the notch using Noctalia's native panel styling (attached concave
+# corners or floating, selectable in the panel settings).
+
+id = "boris/notch-spacer"
+name = "Notch Spacer & Island"
+version = "1.2.0"
+plugin_api = 51
+author = "boris"
+license = "MIT"
+icon = "layout-navbar"
+description = "Notch-width center spacer with a hover-triggered dynamic island popup."
+tags = ["bar", "utility", "panel"]
+
+[[setting]]
+key = "open_delay_ms"
+type = "int"
+label_key = "settings.open_delay_ms.label"
+description_key = "settings.open_delay_ms.description"
+default = 150
+min = 0
+max = 2000
+
+[[setting]]
+key = "close_delay_ms"
+type = "int"
+label_key = "settings.close_delay_ms.label"
+description_key = "settings.close_delay_ms.description"
+default = 350
+min = 0
+max = 3000
+
+[[widget]]
+id = "notch"
+entry = "widget.luau"
+hover_highlight = false
+
+  [[widget.setting]]
+  key = "width"
+  type = "int"
+  label_key = "settings.width.label"
+  description_key = "settings.width.description"
+  default = 0
+  min = 0
+  max = 2000
+
+  [[widget.setting]]
+  key = "trigger_height"
+  type = "int"
+  label_key = "settings.trigger_height.label"
+  description_key = "settings.trigger_height.description"
+  default = 40
+  min = 8
+  max = 120
+
+[[panel]]
+id = "island"
+entry = "island.luau"
+width = 420
+height = "content"
+max_height = 260
+placement = "attached"
+position = "auto"
+open_near_click = false
+dismiss_on_outside_click = false
+keyboard_focus = "none"

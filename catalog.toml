@@ -1,0 +1,12 @@
+# Noctalia plugin catalog for docbobo/noctalia-notch.
+
+[[plugin]]
+id = "boris/notch-spacer"
+name = "Notch Spacer & Island"
+version = "1.2.0"
+author = "boris"
+license = "MIT"
+icon = "layout-navbar"
+description = "Notch-width center spacer with a hover-triggered dynamic island panel."
+plugin_api = 51
+tags = ["bar", "utility", "panel"]

@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "close_delay_ms": {
+      "description": "How long the island stays open after the pointer leaves it.",
+      "label": "Close delay (ms)"
+    },
+    "open_delay_ms": {
+      "description": "How long the pointer must stay in the notch area before the island opens.",
+      "label": "Open delay (ms)"
+    },
+    "trigger_height": {
+      "description": "Height in logical pixels of the bar area that triggers the island on hover.",
+      "label": "Trigger height"
+    },
+    "width": {
+      "description": "Override the detected notch width in logical pixels. 0 reads the panel cutout geometry from /sys/class/drm.",
+      "label": "Notch width (0 = auto)"
+    }
+  }
+}
