@@ -6,6 +6,10 @@
 local player = nil
 local stats = nil
 local battery = nil
+local artPath = nil
+local artPending = {}
+local artFailed = {}
+local onArtReady = nil
 local hoveredKeys = {}
 local lastHoverPublished = nil
 local isOpen = false
@@ -32,10 +36,98 @@ local function readBattery()
 	return nil
 end
 
+local function hashUrl(url)
+	local hash = 2166136261
+	for i = 1, #url do
+		hash = (hash * 31 + url:byte(i)) % 4294967296
+	end
+	return string.format("%08x", hash)
+end
+
+local function decodeFileUrl(url)
+	local rest = url:sub(8)
+	if rest:sub(1,9) == "localhost" then
+		rest = rest:sub(10)
+	elseif rest:sub(1,2) == "//" then
+		rest = rest:sub(2)
+	end
+	if noctalia.string and noctalia.string.urlDecode then
+		return noctalia.string.urlDecode(rest)
+	end
+	return rest
+end
+
+local function resolveArt()
+	if player == nil then
+		return nil
+	end
+	local url = trim(player.artUrl or "")
+	if url == "" then
+		return nil
+	end
+
+	if url:sub(1, 7) == "file://" then
+		local path = decodeFileUrl(url)
+		if path ~= "" and noctalia.fileExists(path) then
+			return path
+		end
+		return nil
+	end
+
+	if url:sub(1, 1) == "/" then
+		if noctalia.fileExists(url) then
+			return url
+		end
+		return nil
+	end
+
+	if url:sub(1, 7) == "http://" or url:sub(1, 8) == "https://" then
+		local dir = noctalia.pluginDataDir and noctalia.pluginDataDir() or nil
+		if dir == nil then
+			return nil
+		end
+		local cleaned = url:gsub("[?#].*$", "")
+		local ext = cleaned:match("%.([%w]+)$")
+		ext = ext and ext:lower() or "img"
+		if not ext:match("^[%w]+$") or #ext > 5 then
+			ext = "img"
+		end
+		local dest = dir .. "/art-" .. hashUrl(url) .. "." .. ext
+		if noctalia.fileExists(dest) then
+			return dest
+		end
+		if artPending[url] or artFailed[url] then
+			return nil
+		end
+		if not (noctalia.download and noctalia.fileExists) then
+			artFailed[url] = true
+			return nil
+		end
+		artPending[url] = true
+		local accepted = noctalia.download(url, dest, function(ok)
+			artPending[url] = nil
+			if ok and noctalia.fileExists(dest) then
+				if onArtReady ~= nil then
+					onArtReady()
+				end
+			else
+				artFailed[url] = true
+			end
+		end)
+		if not accepted then
+			artPending[url] = nil
+			artFailed[url] = true
+		end
+		return nil
+	end
+	return nil
+end
+
 local function refreshData()
 	player = noctalia.mediaPlayer and noctalia.mediaPlayer() or nil
 	stats = noctalia.systemStats and noctalia.systemStats() or nil
 	battery = readBattery()
+	artPath = resolveArt()
 end
 
 local function chip(glyph, text)
@@ -89,7 +181,34 @@ local function buildMediaRow()
 			}))
 		end
 
+		local artNode
+		if artPath ~= nil and artPath ~= "" then
+			local info = noctalia.fileInfo and noctalia.fileInfo(artPath) or nil
+			local version = info ~= nil and tostring(info.mtime) or "0"
+			artNode = ui.image({
+				key = "media-art:" .. artPath .. ":" .. version,
+				path = artPath,
+				width = 40,
+				height = 40,
+				radius = 10,
+				fit = "cover",
+			})
+		else
+			artNode = ui.column({
+				key = "media-art-placeholder",
+				width = 40,
+				height = 40,
+				radius = 10,
+				fill = "surface_container_high",
+				align = "center",
+				justify = "center",
+			}, {
+				ui.glyph({ name = "music", size = 18, color = "on_surface_variant" }),
+			})
+		end
+
 		return ui.row({ gap = 10, align = "center" }, {
+			artNode,
 			ui.column({ gap = 0, flexGrow = 1 }, metaChildren),
 			ui.row({ gap = 2, align = "center" }, {
 				ui.button({
@@ -237,6 +356,13 @@ end
 
 function mediaNext()
 	mediaCommand("next")
+end
+
+onArtReady = function()
+	if isOpen then
+		refreshData()
+		render()
+	end
 end
 
 refreshData()
