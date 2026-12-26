@@ -3,7 +3,7 @@
 [[plugin]]
 id = "docbobo/notch-spacer"
 name = "Notch Spacer & Island"
-version = "1.4.0"
+version = "1.4.1"
 author = "Boris Pruessmann"
 license = "MIT"
 icon = "layout-navbar"
